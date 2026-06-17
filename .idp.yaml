@@ -1,0 +1,40 @@
+kind: template
+name: "Java Spring Boot API"
+description: "Spring Boot 3 REST API. Actuator health checks, structured JSON logging, OpenAPI, multi-stage Dockerfile, GitHub Actions CI. Deploys to ECS Fargate."
+tech_stack: java
+category: backend
+
+deploy:
+  type: terraform
+  path: ./infrastructure
+  pipeline: github-actions
+  entry: deploy.yml
+  branch: main
+
+parameters:
+  - name: service_name
+    label: Service Name
+    type: string
+    required: true
+  - name: environment
+    label: Environment
+    type: select
+    required: true
+    options: [{ value: dev, label: Development }, { value: test, label: Test }, { value: prod, label: Production }]
+    default: dev
+  - name: java_version
+    label: Java Version
+    type: select
+    options: ["17", "21"]
+    default: "21"
+  - name: compute
+    label: Compute Type
+    type: select
+    options: [{ value: ecs-fargate, label: "ECS Fargate" }]
+    default: ecs-fargate
+
+requires:
+  - kind: secret
+    name: AWS_ACCESS_KEY_ID
+  - kind: secret
+    name: AWS_SECRET_ACCESS_KEY
