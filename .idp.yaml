@@ -1,8 +1,9 @@
 kind: template
 name: "Java Spring Boot API"
-description: "Spring Boot 3 REST API. Actuator health checks, structured JSON logging, OpenAPI, multi-stage Dockerfile, GitHub Actions CI. Deploys to ECS Fargate."
+description: "Spring Boot 3 REST API. Actuator health checks, structured JSON logging (ECS format, built into Spring Boot 3.4+), OpenAPI/Swagger UI, JUnit 5 tests, multi-stage Dockerfile, GitHub Actions CI. Deploys to ECS Fargate using Gabaltech's real terraform-aws-ecs module."
 tech_stack: java
 category: backend
+icon: bi-diagram-3
 
 deploy:
   type: terraform
@@ -22,19 +23,40 @@ parameters:
     required: true
     options: [{ value: dev, label: Development }, { value: test, label: Test }, { value: prod, label: Production }]
     default: dev
-  - name: java_version
-    label: Java Version
-    type: select
-    options: ["17", "21"]
-    default: "21"
-  - name: compute
-    label: Compute Type
-    type: select
-    options: [{ value: ecs-fargate, label: "ECS Fargate" }]
-    default: ecs-fargate
+  - name: region
+    label: AWS Region
+    type: string
+    default: eu-west-2
+  - name: cluster_arn
+    label: ECS Cluster ARN
+    type: string
+    required: true
+    hint: "ARN of an existing ECS cluster to deploy into."
+  - name: vpc_id
+    label: VPC ID
+    type: string
+    required: true
+    hint: "VPC to deploy the service into."
+  - name: subnet_ids
+    label: Subnet IDs
+    type: string
+    required: true
+    hint: "Comma-separated subnet IDs."
+  - name: security_group_ids
+    label: Security Group IDs
+    type: string
+    required: true
+    hint: "Comma-separated security group IDs."
+  - name: ecr_repository_url
+    label: ECR Repository URL
+    type: string
+    required: true
+    hint: "Where the built container image is pushed."
 
 requires:
   - kind: secret
     name: AWS_ACCESS_KEY_ID
+    description: "AWS credentials — set in GitHub repo secrets"
   - kind: secret
     name: AWS_SECRET_ACCESS_KEY
+    description: "AWS credentials — set in GitHub repo secrets"
